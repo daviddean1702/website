@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>David Dean Rodrigo Tostes-Ribeiro McLaughlin — Director &amp; Cinematographer</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #0a0a0a;
+      color: #d8d8d8;
+      font-family: "Big Caslon", "Book Antiqua", "Palatino Linotype", Georgia, serif;
+      font-size: 1.1rem;
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    a { color: #5aabdc; text-decoration: none; }
+    a:hover { color: #d8d8d8; text-decoration: underline; }
+    a:focus-visible { outline: 2px solid #5aabdc; outline-offset: 2px; border-radius: 2px; }
+
+    header { border-bottom: 1px solid #1e1e1e; padding: 0 2rem; }
+    .header-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 60px;
+      gap: 2rem;
+    }
+
+    .site-name { color: #d8d8d8; font-weight: 600; white-space: nowrap; }
+    .site-name a { color: inherit; }
+    .site-name a:hover { text-decoration: none; }
+
+    nav { display: flex; gap: 1.5rem; }
+    nav a { color: #707070; font-family: "Consolas", monospace; font-size: 0.8rem; }
+    nav a:hover { color: #d8d8d8; text-decoration: none; }
+
+    .header-icons { display: flex; gap: 0.6rem; align-items: center; }
+    .header-icons a { color: #707070; display: flex; }
+    .header-icons a:hover { color: #d8d8d8; }
+    .header-icons svg { width: 17px; height: 17px; fill: currentColor; }
+
+    main {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 3rem 3rem 6rem;
+    }
+
+    section + section { margin-top: 2rem; }
+
+    .section-label {
+      font-family: "Consolas", monospace;
+      font-size: 0.8rem;
+      font-weight: normal;
+      letter-spacing: 0.02em;
+      color: #707070;
+      margin-bottom: 0.4rem;
+    }
+
+    .film-list { list-style: none; }
+    .film-list li {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 1.5rem;
+      padding: 0.35rem 0;
+    }
+
+    .film-title { flex: 1; min-width: 0; }
+    .film-title a { text-decoration: underline; text-underline-offset: 3px; }
+    .film-meta {
+      display: flex;
+      align-items: baseline;
+      gap: 1rem;
+      flex-shrink: 0;
+      color: #707070;
+      font-family: "Consolas", monospace;
+      font-size: 0.8rem;
+    }
+    .film-award { color: #D4622A; }
+    .film-director { font-size: 0.875em; color: #808080; }
+    .film-context { font-size: 0.875em; color: #5e5e5e; }
+
+    /* ── Still button ── */
+    .still-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      font: inherit;
+      color: #5aabdc;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .still-btn:hover { color: #d8d8d8; }
+
+    /* ── Stills overlay ── */
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(10,10,10,0.97);
+      z-index: 100;
+      overflow-y: auto;
+      padding: 3rem 2rem;
+    }
+    .overlay.active { display: block; }
+    .overlay-inner { max-width: 860px; margin: 0 auto; }
+    .overlay-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+    }
+    .overlay-title {
+      font-size: 1rem;
+      color: #d8d8d8;
+    }
+    .overlay-close {
+      background: none;
+      border: none;
+      color: #707070;
+      font-family: "Consolas", monospace;
+      font-size: 0.75rem;
+      cursor: pointer;
+      letter-spacing: 0.08em;
+    }
+    .overlay-close:hover { color: #d8d8d8; }
+    .stills-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.4rem;
+    }
+    .stills-grid img { width: 100%; display: block; height: auto; }
+    .stills-empty {
+      color: #4a4a4a;
+      font-family: "Consolas", monospace;
+      font-size: 0.75rem;
+      letter-spacing: 0.06em;
+      padding: 3rem 0;
+    }
+    .overlay-info {
+      font-size: 0.85rem;
+      color: #808080;
+      line-height: 1.7;
+      margin-top: 2.25rem;
+      margin-bottom: 1.5rem;
+      white-space: pre-line;
+      max-width: 640px;
+    }
+    .overlay-info:empty { display: none; }
+    .stills-grid img { cursor: zoom-in; }
+
+    /* ── About layout ── */
+    .about-layout {
+      display: flex;
+      gap: 1.5rem;
+      align-items: stretch;
+    }
+    .about-photo {
+      width: 180px;
+      flex-shrink: 0;
+      object-fit: cover;
+      object-position: center top;
+    }
+    .about-text { flex: 1; }
+
+    /* ── Lightbox ── */
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.96);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+    }
+    .lightbox.active { display: flex; }
+    .lightbox-img {
+      max-width: 92vw;
+      max-height: 92vh;
+      object-fit: contain;
+      display: block;
+    }
+    .lightbox-close {
+      position: fixed;
+      top: 1.25rem;
+      right: 1.5rem;
+      background: none;
+      border: none;
+      color: #707070;
+      font-family: "Consolas", monospace;
+      font-size: 0.75rem;
+      cursor: pointer;
+      letter-spacing: 0.08em;
+    }
+    .lightbox-close:hover { color: #d8d8d8; }
+    .lightbox-prev, .lightbox-next {
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: #5e5e5e;
+      font-family: "Consolas", monospace;
+      font-size: 0.75rem;
+      cursor: pointer;
+      letter-spacing: 0.08em;
+      padding: 1rem;
+    }
+    .lightbox-prev:hover, .lightbox-next:hover { color: #d8d8d8; }
+    .lightbox-prev { left: 1rem; }
+    .lightbox-next { right: 1rem; }
+    .lightbox-counter {
+      position: fixed;
+      bottom: 1.25rem;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: "Consolas", monospace;
+      font-size: 0.7rem;
+      color: #5e5e5e;
+    }
+
+    @media (max-width: 600px) {
+      .header-inner { height: auto; padding: 0.75rem 0; flex-wrap: wrap; gap: 0.6rem; }
+      nav { gap: 1rem; }
+      .film-list li { flex-wrap: wrap; gap: 0.15rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <div class="site-name"><a href="/">David Dean / director.dp</a></div>
+      <nav aria-label="Primary">
+        <a href="#directing">Directing</a>
+        <a href="#cinematography">Cinematography</a>
+        <a href="#about">About</a>
+      </nav>
+      <div class="header-icons" aria-label="External profiles">
+        <a href="mailto:ddrtrm@gmail.com" aria-label="Email">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/></svg>
+        </a>
+        <a target="_blank" rel="noopener noreferrer" href="https://vimeo.com/user215797400?fl=pp&fe=sh" aria-label="Vimeo">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 7.42c-.09 1.96-1.46 4.64-4.1 8.05C15.16 19 12.83 20.75 10.9 20.75c-1.19 0-2.2-1.1-3.02-3.3L6.4 12.6C5.82 10.4 5.21 9.3 4.56 9.3c-.14 0-.63.3-1.48.88L2 9.06c.93-.82 1.85-1.64 2.75-2.46 1.24-1.07 2.17-1.63 2.8-1.68 1.47-.14 2.38.86 2.72 3 .37 2.3.62 3.73.77 4.28.43 1.94.9 2.91 1.41 2.91.4 0 1-.63 1.8-1.9.8-1.26 1.23-2.22 1.28-2.88.11-1.09-.32-1.64-1.28-1.64-.46 0-.93.1-1.42.32.94-3.09 2.75-4.59 5.4-4.51 1.97.06 2.9 1.34 2.77 3.8z"/></svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+
+    <section aria-label="Featured work">
+      <p class="section-label" style="margin-bottom:0.6rem;">CRUCIFYMEINMYADIDASTRACKSUIT &mdash; Latest Project</p>
+      <div style="position:relative; padding-bottom:56.25%; height:0; overflow:hidden;">
+        <iframe
+          src="https://player.vimeo.com/video/1178524443?title=0&amp;byline=0&amp;portrait=0"
+          style="position:absolute; top:0; left:0; width:100%; height:100%; border:0;"
+          allow="autoplay; fullscreen; picture-in-picture"
+          allowfullscreen
+          title="CRUCIFYMEINMYADIDASTRACKSUIT"></iframe>
+      </div>
+    </section>
+
+    <section aria-labelledby="directing-heading" id="directing">
+      <h2 id="directing-heading" class="section-label">Directing</h2>
+      <ul class="film-list">
+        <li>
+          <span class="film-title"><a target="_blank" rel="noopener noreferrer" href="https://vimeo.com/1178524443">"CRUCIFYMEINMYADIDASTRACKSUIT"</a></span>
+          <span class="film-meta"><span class="film-award">NFFTY 2026 Jury Award Nominee</span><span class="film-award"> ; </span><span class="film-award">NYU New Visions &amp; Voices 2025</span> 2025</span>
+        </li>
+        <li>
+          <span class="film-title"><a target="_blank" rel="noopener noreferrer" href="https://vimeo.com/1041265150">"BALBEC"</a></span>
+          <span class="film-meta"><span class="film-award">NYU Winterfest 2025</span> 2024</span>
+        </li>
+        <li>
+          <span class="film-title"><a target="_blank" rel="noopener noreferrer" href="https://vimeo.com/1122927884/b387a6d0ea">"Scene Adaptation — High &amp; Low"</a></span>
+          <span class="film-meta">2024</span>
+        </li>
+        <li>
+          <span class="film-title"><a target="_blank" rel="noopener noreferrer" href="https://vimeo.com/1038396699">"VOYEUR"</a></span>
+          <span class="film-meta">2024</span>
+        </li>
+        <li>
+          <span class="film-title"><a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/watch?v=aHUdapGEsWE">"FOOL"</a></span>
+          <span class="film-meta">2024</span>
+        </li>
+        <li>
+          <span class="film-title"><a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/watch?v=ei9yak0Kpbo">"face study 1."</a></span>
+          <span class="film-meta">2024</span>
+        </li>
+      </ul>
+    </section>
+
+    <section aria-label="Cinematography reel" id="cinematography">
+      <p class="section-label" style="margin-bottom:0.6rem;">Cinematography Reel 2025</p>
+      <div style="position:relative; padding-bottom:56.25%; height:0; overflow:hidden;">
+        <iframe
+          src="https://player.vimeo.com/video/1142214723?title=0&amp;byline=0&amp;portrait=0"
+          style="position:absolute; top:0; left:0; width:100%; height:100%; border:0;"
+          allow="autoplay; fullscreen; picture-in-picture"
+          allowfullscreen
+          title="Cinematography Reel"></iframe>
+      </div>
+    </section>
+
+    <section aria-labelledby="cinematography-heading">
+      <h2 id="cinematography-heading" class="section-label">Selected Cinematography Credits</h2>
+      <ul class="film-list">
+        <li>
+          <span class="film-title"><button class="still-btn" data-film="the-gig">"The Gig"</button> <span class="film-director">dir. Chris Israel</span> <span class="film-context">(Short film, NYU Advanced Thesis)</span></span>
+          <span class="film-meta">2026</span>
+        </li>
+        <li>
+          <span class="film-title"><button class="still-btn" data-film="goy">"GOY"</button> <span class="film-director">dir. Mia Makower</span> <span class="film-context">(Short film, NYU Intermediate Narrative)</span></span>
+          <span class="film-meta">2025</span>
+        </li>
+        <li>
+          <span class="film-title"><button class="still-btn" data-film="the-rothschilds"><em>The Rothschilds</em></button> <span class="film-director">dir. Spencer Sabath</span> <span class="film-context">(Feature)</span></span>
+          <span class="film-meta">2025</span>
+        </li>
+        <li>
+          <span class="film-title"><button class="still-btn" data-film="topeka-2006">"Topeka 2006"</button> <span class="film-director">dir. Spencer Sabath</span> <span class="film-context">(Short film, NYU Intermediate Experimental)</span></span>
+          <span class="film-meta">2025</span>
+        </li>
+        <li>
+          <span class="film-title"><button class="still-btn" data-film="scenic-world">"The Scenic World of Ama &amp; Walter"</button> <span class="film-director">dir. Sofía Batres</span> <span class="film-context">(Short film, NYU Intermediate Experimental)</span></span>
+          <span class="film-meta">2025</span>
+        </li>
+        <li>
+          <span class="film-title"><button class="still-btn" data-film="other-girls">"Other Girls"</button> <span class="film-director">dir. Ryder Scully</span> <span class="film-context">(Short film, Pratt Junior Thesis)</span></span>
+          <span class="film-meta">2025</span>
+        </li>
+        <li>
+          <span class="film-title"><button class="still-btn" data-film="delivery">"Delivery"</button> <span class="film-director">dir. Andres Worstell</span> <span class="film-context">(Short film, NYU Graduate Thesis)</span></span>
+          <span class="film-meta">2024</span>
+        </li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="about-heading" id="about">
+      <h2 id="about-heading" class="section-label">About</h2>
+      <div class="about-layout">
+        <img src="photo.png" alt="David Dean McLaughlin" class="about-photo">
+        <ul class="film-list about-text">
+          <li><span class="film-title">My name is David Dean Rodrigo Tostes-Ribeiro McLaughlin.</span></li>
+          <li><span class="film-title">I am a Brazilian-American director, writer, and cinematographer based in New York City, currently pursuing a Bachelor's of Fine Arts in Film &amp; Television at NYU's Tisch School of the Arts.</span></li>
+          <li><span class="film-title">Growing up all around the world, from Brazil to France, I love including a diversity of opinions in my work and am always game for a challenge in subject matter, form, or anything else.</span></li>
+          <li><span class="film-title">I have four years of experience directing and writing short films. My latest film, "CRUCIFYMEINMYADIDASTRACKSUIT" was selected and nominated for Best Experimental Film (Student) at NFFTY 2026. I have worked as the cinematographer on dozens of shorts and one feature film. CV on request.</span></li>
+          <li><span class="film-title"><a href="mailto:ddrtrm@gmail.com">ddrtrm@gmail.com</a></span></li>
+        </ul>
+      </div>
+    </section>
+
+  </main>
+
+  <footer style="border-top: 1px solid #1e1e1e; padding: 1.5rem 2rem;">
+    <div style="max-width: 1100px; margin: 0 auto; padding: 0 1rem;">
+      <p style="font-family: 'Consolas', monospace; font-size: 0.75rem; color: #5e5e5e;">&copy; 2026 David Dean Rodrigo Tostes-Ribeiro McLaughlin. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <!-- Lightbox -->
+  <div id="lightbox" class="lightbox">
+    <button id="lightbox-close" class="lightbox-close">close ✕</button>
+    <button id="lightbox-prev" class="lightbox-prev">&#8592; prev</button>
+    <img id="lightbox-img" class="lightbox-img" src="" alt="">
+    <button id="lightbox-next" class="lightbox-next">next &#8594;</button>
+    <span id="lightbox-counter" class="lightbox-counter"></span>
+  </div>
+
+  <!-- Stills overlay -->
+  <div id="stills-overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="overlay-film-title">
+    <div class="overlay-inner">
+      <div class="overlay-header">
+        <span id="overlay-film-title" class="overlay-title"></span>
+        <button id="overlay-close-btn" class="overlay-close">close ✕</button>
+      </div>
+      <div id="stills-grid" class="stills-grid"></div>
+      <div id="overlay-info" class="overlay-info"></div>
+    </div>
+  </div>
+
+  <script>
+    // ── Add stills for each film here ──────────────────────────────
+    // stills: ['path/to/image1.jpg', 'path/to/image2.jpg', ...]
+    const filmStills = {
+      'the-gig':         { title: '"The Gig" — dir. Chris Israel',                           info: `Talent — Chris Israel, Sushmita Narayan, Neil Ryan Walsh, Lawrence Shagawat, Lucy Geldziler, Lord Sko, Ben Mester, James Wert, John Tsimis, Tessa Powell, David Michael Rufus, Rowan Walter, Jacob Laderman
+
+Writer/Director — Chris Israel
+Producer — Joyce Salame, Spencer Sabath
+Assistant Director — Alex Allegro
+Script Supervisor — Bruno Carlini-Mendonça
+
+Production Design — Kaitlyn Kim
+Art Assistant — Isabella Dobrovolska
+Costume Design — Jesyca Gu
+Makeup — Cheyenne Temple
+
+Director of Photography — David Dean Tostes-Ribeiro McLaughlin
+1st AC — Joel Rechtman
+2nd AC — Brent Ramos
+Gaffer — Nathan Campbell
+Grip/Driver — Ben Borsellino
+
+Sound Mixer — Nathan Gall
+Boom Op — Andrew Lin
+
+Camera: ARRI Alexa Mini
+Lens: Angenieux EZ-1`, stills: [
+        'TheGig_Stills/1.png',
+        'TheGig_Stills/2.png',
+        'TheGig_Stills/3.png',
+        'TheGig_Stills/6.png',
+        'TheGig_Stills/6a.png',
+        'TheGig_Stills/7.png',
+        'TheGig_Stills/8.png',
+        'TheGig_Stills/9.png',
+        'TheGig_Stills/12.png',
+        'TheGig_Stills/13.png',
+        'TheGig_Stills/15.png',
+        'TheGig_Stills/16.png',
+        'TheGig_Stills/17.png',
+        'TheGig_Stills/18.png',
+        'TheGig_Stills/19.png',
+        'TheGig_Stills/20.png',
+        'TheGig_Stills/21.png',
+        'TheGig_Stills/23.png',
+        'TheGig_Stills/24.png',
+        'TheGig_Stills/25.png',
+      ] },
+      'goy':             { title: '"GOY" — dir. Mia Makower',                               info: `Talent — Chris Israel, Lauren Therese, Hayden Spitzer, Mark Meissner, Melissa Wolff
+
+Director — Mia Makower
+Producer — Joyce Salame, Alex Allegro
+Assistant Director — Spencer Sabath, Ava DiLorenzo
+Script Supervisor — Kate Walters
+
+Production Design — Lana Spota
+
+Director of Photography — David Dean Tostes-Ribeiro McLaughlin
+1st AC — Juno Sapp
+Gaffer — Ryder Scully
+
+Sound Mixer — Jude Tinsley
+Boom Op — Darla Bauer
+
+Camera: Canon C300MKii
+Lenses: Zeiss Distagon Primes`, stills: [
+        'GOY_stills/1.png',
+        'GOY_stills/2.png',
+        'GOY_stills/3.png',
+        'GOY_stills/4.png',
+        'GOY_stills/5.png',
+        'GOY_stills/6.png',
+        'GOY_stills/7.png',
+        'GOY_stills/8.png',
+      ] },
+      'the-rothschilds': { title: '<em>The Rothschilds</em> — dir. Spencer Sabath',         info: '', stills: [] },
+      'topeka-2006':     { title: '"Topeka 2006" — dir. Spencer Sabath',                    info: `Talent — Nathan Gall, Silas Five, Mia Makower, Charlotte Landis, Cole Frost, Bruno Carlini-Mendonça, Nicholas Anderson
+
+Director — Spencer Sabath
+Producer — Joyce Salame
+Assistant Director — Mia Makower
+
+Art Director — Calliope Cohen
+
+Director of Photography — David Dean Tostes-Ribeiro McLaughlin
+BTS Photo — Oliver Baterdene
+
+Driver — Chris Israel, Calliope Cohen, Oliver Baterdene
+
+Camera: Lumix S5iiX
+Lens: Nikon Nikkor Vintage Primes`, stills: [
+        'Topeka2006_stills/Untitled_1.11.2.png',
+        'Topeka2006_stills/Untitled_1.16.1.png',
+        'Topeka2006_stills/Untitled_1.19.4.png',
+        'Topeka2006_stills/Untitled_1.20.1.png',
+        'Topeka2006_stills/Untitled_1.28.1.png',
+        'Topeka2006_stills/Untitled_1.42.1.png',
+        'Topeka2006_stills/Untitled_1.50.2.png',
+        'Topeka2006_stills/Untitled_1.53.1.png',
+        'Topeka2006_stills/Untitled_1.62.1.png',
+        'Topeka2006_stills/Untitled_1.68.1.png',
+        'Topeka2006_stills/Untitled_1.73.1.png',
+        'Topeka2006_stills/Untitled_1.75.1.png',
+        'Topeka2006_stills/Untitled_1.79.1.png',
+        'Topeka2006_stills/Untitled_1.8.1.png',
+        'Topeka2006_stills/Untitled_1.80.1.png',
+        'Topeka2006_stills/Untitled_1.89.2.png',
+        'Topeka2006_stills/Untitled_1.94.1.png',
+        'Topeka2006_stills/Untitled_1.95.2.png',
+      ] },
+      'scenic-world':    { title: '"The Scenic World of Ama &amp; Walter" — dir. Sofía Batres', info: `Talent — Camila Terreros, Flint Lim, Tyger Batres
+
+Director — Sofía Batres
+Producer — Jake Henkel, Iris O'Connor
+Assistant Director — Sara Akins
+Script Supervisor — Alessandra Kahatt Aguilar
+
+Production Design — Sofía Batres
+Dance Costume Designer — Camila Terreros
+Costume Designer — Sydney Chang
+Dance Choreographer — Maya De Luna
+Art Assistant — Lana Spota
+
+Director of Photography — David Dean Tostes-Ribeiro McLaughlin
+1st AC — Sara Ettinger
+Gaffer — Nick Wheat
+Key Grip — Alex Allegro
+
+Sound Mixer — Nathan Gall
+Boom Op — Bruno Carlini-Mendonça
+
+Camera: BMPCC Pro 6K
+Lenses: Rokinon Primes`, stills: [
+        'amawalter_stills/1_1.12.1.png',
+        'amawalter_stills/2_1.2.1.png',
+        'amawalter_stills/4_1.14.1.png',
+        'amawalter_stills/5_1.16.1.png',
+        'amawalter_stills/9_1.16.5.png',
+        'amawalter_stills/15GOOD_1.18.5.png',
+        'amawalter_stills/17_1.20.2.png',
+      ] },
+      'other-girls':     { title: '"Other Girls" — dir. Ryder Scully',                      info: `Talent — Will Hantz, Xander Rasmussen
+
+Director — Ryder Scully
+Producer — Colin Schmidt, Phoenix Abernathy
+Assistant Director — Ryen Rasmussen
+
+Production Design — Sofía Batres, Trey Woodbine
+
+Director of Photography — David Dean Tostes-Ribeiro McLaughlin
+Gaffer — Evan Rose
+1st AC — Iman Alexander
+2nd AC — Alex Allegro
+
+Sound Mix — Rain Park
+Sound Recorder — Yeaseo Yun
+
+PA — Hudson Lester, Skylar Dolan
+
+Camera: Sony FX3
+Lens: Zeiss CP.2 Kit`, stills: [
+        'othergirls_stills/0.png',
+        'othergirls_stills/0A.png',
+        'othergirls_stills/0B.png',
+        'othergirls_stills/1.png',
+        'othergirls_stills/2.png',
+        'othergirls_stills/3.png',
+        'othergirls_stills/4.png',
+        'othergirls_stills/5.png',
+        'othergirls_stills/6.png',
+        'othergirls_stills/7.png',
+        'othergirls_stills/8.png',
+        'othergirls_stills/9.png',
+        'othergirls_stills/10.png',
+        'othergirls_stills/11.png',
+        'othergirls_stills/12.png',
+        'othergirls_stills/13.png',
+      ] },
+      'delivery':        { title: '"Delivery" — dir. Andres Worstell',                      info: '', stills: [] },
+    };
+    // ───────────────────────────────────────────────────────────────
+
+    const overlay    = document.getElementById('stills-overlay');
+    const titleEl    = document.getElementById('overlay-film-title');
+    const infoEl     = document.getElementById('overlay-info');
+    const gridEl     = document.getElementById('stills-grid');
+    const closeBtn   = document.getElementById('overlay-close-btn');
+
+    function openOverlay(filmId) {
+      const film = filmStills[filmId];
+      if (!film) return;
+      titleEl.innerHTML = film.title;
+      infoEl.textContent = film.info || '';
+      gridEl.innerHTML = '';
+      if (film.stills.length === 0) {
+        gridEl.innerHTML = '<p class="stills-empty">Stills coming soon.</p>';
+      } else {
+        film.stills.forEach(src => {
+          const img = document.createElement('img');
+          img.src = src;
+          img.alt = film.title;
+          gridEl.appendChild(img);
+        });
+      }
+      overlay.classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeOverlay() {
+      overlay.classList.remove('active');
+      document.body.style.overflow = '';
+    }
+
+    closeBtn.addEventListener('click', closeOverlay);
+    overlay.addEventListener('click', e => { if (e.target === overlay) closeOverlay(); });
+
+    document.querySelectorAll('.still-btn').forEach(btn => {
+      btn.addEventListener('click', () => openOverlay(btn.dataset.film));
+    });
+
+    // ── Lightbox ──
+    const lightbox        = document.getElementById('lightbox');
+    const lightboxImg     = document.getElementById('lightbox-img');
+    const lightboxCounter = document.getElementById('lightbox-counter');
+    let currentStills = [];
+    let currentIndex  = 0;
+
+    function openLightbox(stills, index) {
+      currentStills = stills;
+      currentIndex  = index;
+      showLightboxImage();
+      lightbox.classList.add('active');
+    }
+
+    function showLightboxImage() {
+      lightboxImg.src = currentStills[currentIndex];
+      lightboxCounter.textContent = (currentIndex + 1) + ' / ' + currentStills.length;
+    }
+
+    function closeLightbox() {
+      lightbox.classList.remove('active');
+      lightboxImg.src = '';
+    }
+
+    document.getElementById('lightbox-close').addEventListener('click', closeLightbox);
+    document.getElementById('lightbox-prev').addEventListener('click', () => {
+      currentIndex = (currentIndex - 1 + currentStills.length) % currentStills.length;
+      showLightboxImage();
+    });
+    document.getElementById('lightbox-next').addEventListener('click', () => {
+      currentIndex = (currentIndex + 1) % currentStills.length;
+      showLightboxImage();
+    });
+    lightbox.addEventListener('click', e => {
+      if (e.target === lightbox) closeLightbox();
+    });
+    document.addEventListener('keydown', e => {
+      if (lightbox.classList.contains('active')) {
+        if (e.key === 'Escape')       closeLightbox();
+        if (e.key === 'ArrowRight')   { currentIndex = (currentIndex + 1) % currentStills.length; showLightboxImage(); }
+        if (e.key === 'ArrowLeft')    { currentIndex = (currentIndex - 1 + currentStills.length) % currentStills.length; showLightboxImage(); }
+      } else if (e.key === 'Escape') closeOverlay();
+    });
+
+    // Attach lightbox to stills after grid is populated
+    gridEl.addEventListener('click', e => {
+      const img = e.target.closest('img');
+      if (!img) return;
+      const imgs = Array.from(gridEl.querySelectorAll('img'));
+      openLightbox(imgs.map(i => i.src), imgs.indexOf(img));
+    });
+  </script>
+
+</body>
+</html>
